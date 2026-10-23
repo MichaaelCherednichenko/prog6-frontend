@@ -1,8 +1,8 @@
-
+import {FlightListPage} from "./pages/FlightListPage.tsx"
 
 function App() {
     return (
-        <h1>Air freight</h1>
+        <FlightListPage/>
     )
 }
 
