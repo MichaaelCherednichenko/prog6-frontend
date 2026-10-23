@@ -1,6 +1,6 @@
 import type {FlightStatus} from "./Flight.ts"
 
-export interface FlightFilter {
+export type FlightFilter = {
     flightNumber: string
     date: string
     departureAirport: string

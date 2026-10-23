@@ -5,6 +5,7 @@ interface TimeTextProps {
     label: string
     instant: string
     strikeThrough?: boolean
+    highlight?: boolean
 }
 
 const formatter = new Intl.DateTimeFormat(undefined, {
@@ -16,9 +17,15 @@ const formatter = new Intl.DateTimeFormat(undefined, {
     timeZone: BRUSSELS_TIME_ZONE,
 })
 
-export function TimeText({label, instant, strikeThrough}: TimeTextProps) {
+export function TimeText({label, instant, strikeThrough, highlight}: TimeTextProps) {
     return (
-        <Typography variant="body2" sx={{textDecoration: strikeThrough ? "line-through" : "none"}}>
+        <Typography
+            variant="body2"
+            sx={{
+                textDecoration: strikeThrough ? "line-through" : "none",
+                color: highlight ? "warning.main" : "text.primary",
+            }}
+        >
             {label}: {formatter.format(new Date(instant))}
         </Typography>
     )

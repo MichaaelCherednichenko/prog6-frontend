@@ -14,12 +14,12 @@ export function FlightSchedule({flight}: FlightScheduleProps) {
         <Stack direction="row" spacing={4}>
             <Stack>
                 <TimeText label="Departure" instant={flight.scheduledDeparture} strikeThrough={departureChanged}/>
-                {departureChanged && <TimeText label="Estimated" instant={flight.estimatedDeparture}/>}
+                {departureChanged && <TimeText label="Estimated" instant={flight.estimatedDeparture} highlight/>}
                 {flight.actualDeparture && <TimeText label="Actual" instant={flight.actualDeparture}/>}
             </Stack>
             <Stack>
                 <TimeText label="Arrival" instant={flight.scheduledArrival} strikeThrough={arrivalChanged}/>
-                {arrivalChanged && <TimeText label="Estimated" instant={flight.estimatedArrival}/>}
+                {arrivalChanged && <TimeText label="Estimated" instant={flight.estimatedArrival} highlight/>}
                 {flight.actualArrival && <TimeText label="Actual" instant={flight.actualArrival}/>}
             </Stack>
         </Stack>
