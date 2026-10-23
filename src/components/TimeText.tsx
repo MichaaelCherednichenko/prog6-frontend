@@ -1,4 +1,5 @@
 import {Typography} from "@mui/material"
+import {BRUSSELS_TIME_ZONE} from "../model/TimeZone.ts"
 
 interface TimeTextProps {
     label: string
@@ -12,6 +13,7 @@ const formatter = new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
     minute: "2-digit",
     timeZoneName: "short",
+    timeZone: BRUSSELS_TIME_ZONE,
 })
 
 export function TimeText({label, instant, strikeThrough}: TimeTextProps) {
