@@ -1,13 +1,31 @@
+import {useState} from "react"
 import {Link, useParams} from "react-router"
-import {Button, Paper, Stack, Typography} from "@mui/material"
+import {Button, Card, CardContent, Stack, Typography} from "@mui/material"
 import {useFlight} from "../hooks/flights.ts"
 import {StateBadge} from "../components/StateBadge.tsx"
 import {FlightSchedule} from "../components/FlightSchedule.tsx"
 import {DelayList} from "../components/DelayList.tsx"
+import {DelayDialog} from "../components/DelayDialog.tsx"
+import {DelayCorrectionDialog} from "../components/DelayCorrectionDialog.tsx"
+import {RemoveDelayDialog} from "../components/RemoveDelayDialog.tsx"
+import {RecordDepartureDialog} from "../components/RecordDepartureDialog.tsx"
+import {RecordArrivalDialog} from "../components/RecordArrivalDialog.tsx"
+import type {Delay} from "../model/Delay.ts"
+import {
+    arrivalUnavailableReason,
+    delayUnavailableReason,
+    departureUnavailableReason,
+    registerDelayUnavailableReason,
+} from "../model/flightActions.ts"
 
 export function FlightDetailPage() {
     const {flightNumber, date, departureAirport} = useParams()
     const {flight, isLoading, isError} = useFlight(flightNumber!, date!, departureAirport!)
+    const [isDialogOpen, setDialogOpen] = useState(false)
+    const [isDepartureDialogOpen, setDepartureDialogOpen] = useState(false)
+    const [isArrivalDialogOpen, setArrivalDialogOpen] = useState(false)
+    const [delayToEdit, setDelayToEdit] = useState<Delay | null>(null)
+    const [delayToRemove, setDelayToRemove] = useState<Delay | null>(null)
 
     if (isLoading) {
         return <div>Loading flight...</div>
@@ -17,6 +35,10 @@ export function FlightDetailPage() {
         return <div>Flight could not be loaded</div>
     }
 
+    const departureReason = departureUnavailableReason(flight)
+    const arrivalReason = arrivalUnavailableReason(flight)
+    const registerDelayReason = registerDelayUnavailableReason(flight)
+
     return (
         <Stack spacing={2} sx={{p: 2, maxWidth: 720}}>
             <Button component={Link} to="/flights" sx={{alignSelf: "flex-start"}}>Back to flights</Button>
@@ -25,17 +47,69 @@ export function FlightDetailPage() {
                 <Typography>{flight.departureAirport} - {flight.arrivalAirport}</Typography>
                 <StateBadge status={flight.status}/>
             </Stack>
-            <Typography variant="body2">
+            <Typography variant="body2" color="text.secondary">
                 {flight.scheduledDepartureDate}, aircraft {flight.aircraftRegistration}, load {flight.loadFinal ? "final" : "not final"}
             </Typography>
-            <Paper variant="outlined" sx={{p: 2}}>
-                <Typography variant="subtitle1" gutterBottom>Schedule</Typography>
-                <FlightSchedule flight={flight}/>
-            </Paper>
-            <Paper variant="outlined" sx={{p: 2}}>
-                <Typography variant="subtitle1" gutterBottom>Delays</Typography>
-                <DelayList delays={flight.delays}/>
-            </Paper>
+            <Card variant="outlined">
+                <CardContent>
+                    <Stack direction="row" sx={{justifyContent: "space-between", alignItems: "center"}}>
+                        <Typography variant="subtitle1" gutterBottom>Schedule</Typography>
+                        <Stack direction="row" spacing={1}>
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                disabled={!!departureReason}
+                                onClick={() => setDepartureDialogOpen(true)}
+                            >
+                                Record departure
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                disabled={!!arrivalReason}
+                                onClick={() => setArrivalDialogOpen(true)}
+                            >
+                                Record arrival
+                            </Button>
+                        </Stack>
+                    </Stack>
+                    <FlightSchedule flight={flight}/>
+                    <Stack sx={{mt: 1}}>
+                        {departureReason && <Typography variant="caption" color="text.secondary">{departureReason}</Typography>}
+                        {arrivalReason && <Typography variant="caption" color="text.secondary">{arrivalReason}</Typography>}
+                    </Stack>
+                </CardContent>
+            </Card>
+            <Card variant="outlined">
+                <CardContent>
+                    <Stack direction="row" sx={{justifyContent: "space-between", alignItems: "center"}}>
+                        <Typography variant="subtitle1" gutterBottom>Delays</Typography>
+                        <Button
+                            variant="contained"
+                            size="small"
+                            disabled={!!registerDelayReason}
+                            onClick={() => setDialogOpen(true)}
+                        >
+                            Register delay
+                        </Button>
+                    </Stack>
+                    {registerDelayReason &&
+                        <Typography variant="caption" color="text.secondary" sx={{display: "block", mb: 1}}>
+                            {registerDelayReason}
+                        </Typography>}
+                    <DelayList
+                        delays={flight.delays}
+                        onEdit={setDelayToEdit}
+                        onRemove={setDelayToRemove}
+                        unavailableReason={delay => delayUnavailableReason(flight, delay.side)}
+                    />
+                </CardContent>
+            </Card>
+            <DelayDialog flight={flight} isOpen={isDialogOpen} onClose={() => setDialogOpen(false)}/>
+            <RecordDepartureDialog flight={flight} isOpen={isDepartureDialogOpen} onClose={() => setDepartureDialogOpen(false)}/>
+            <RecordArrivalDialog flight={flight} isOpen={isArrivalDialogOpen} onClose={() => setArrivalDialogOpen(false)}/>
+            <DelayCorrectionDialog flight={flight} delay={delayToEdit} onClose={() => setDelayToEdit(null)}/>
+            <RemoveDelayDialog flight={flight} delay={delayToRemove} onClose={() => setDelayToRemove(null)}/>
         </Stack>
     )
 }
