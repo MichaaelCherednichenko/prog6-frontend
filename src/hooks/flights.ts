@@ -1,4 +1,4 @@
-import {keepPreviousData, useQuery} from "@tanstack/react-query"
+import {keepPreviousData, useQuery, useSuspenseQuery} from "@tanstack/react-query"
 import type {FlightFilter} from "../model/FlightFilter.ts"
 import {getFlight, getFlights} from "../services/flightService.ts"
 
@@ -17,14 +17,10 @@ export function useFlights(filter: FlightFilter) {
 }
 
 export function useFlight(flightNumber: string, date: string, departureAirport: string) {
-    const {isLoading, isError, data: flight} = useQuery({
+    const {data: flight} = useSuspenseQuery({
         queryKey: ["flights", flightNumber, date, departureAirport],
         queryFn: () => getFlight(flightNumber, date, departureAirport),
     })
 
-    return {
-        isLoading,
-        isError,
-        flight,
-    }
+    return {flight}
 }

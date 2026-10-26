@@ -1,4 +1,6 @@
+import {z} from "zod"
 import type {Delay} from "./Delay.ts"
+import {actualTimeFormSchema} from "./schemas.ts"
 
 export type FlightStatus = "SCHEDULED" | "DEPARTED" | "LANDED"
 
@@ -19,6 +21,4 @@ export type Flight = {
     delays: Delay[]
 }
 
-export type ActualTimeFormData = {
-    time: string
-}
+export type ActualTimeFormData = z.infer<typeof actualTimeFormSchema>

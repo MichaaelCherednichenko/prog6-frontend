@@ -3,7 +3,7 @@ import {useSearchParams} from "react-router"
 import {Stack, Typography} from "@mui/material"
 import {useFlights} from "../hooks/flights.ts"
 import type {FlightFilter} from "../model/FlightFilter.ts"
-import type {FlightStatus} from "../model/Flight.ts"
+import {dateParamSchema, flightStatusSchema} from "../model/schemas.ts"
 import {FlightCard} from "../components/FlightCard.tsx"
 import {FlightFilters} from "../components/FlightFilters.tsx"
 
@@ -13,12 +13,14 @@ function today() {
 
 function filterOf(searchParams: URLSearchParams): FlightFilter {
     const hasSelection = searchParams.size > 0
+    const date = dateParamSchema.safeParse(searchParams.get("date"))
+    const status = flightStatusSchema.safeParse(searchParams.get("status"))
     return {
         flightNumber: searchParams.get("flightNumber") ?? "",
-        date: hasSelection ? searchParams.get("date") ?? "" : today(),
+        date: date.success ? date.data : hasSelection && !searchParams.has("date") ? "" : today(),
         departureAirport: searchParams.get("departureAirport") ?? "",
         arrivalAirport: searchParams.get("arrivalAirport") ?? "",
-        status: (searchParams.get("status") ?? "") as FlightStatus | "",
+        status: status.success ? status.data : "",
     }
 }
 

@@ -1,6 +1,7 @@
-import {useState} from "react"
+import {Suspense, useState} from "react"
 import {Link, useParams} from "react-router"
-import {Button, Card, CardContent, Stack, Typography} from "@mui/material"
+import {ErrorBoundary} from "react-error-boundary"
+import {Button, Card, CardContent, CircularProgress, Stack, Typography} from "@mui/material"
 import {useFlight} from "../hooks/flights.ts"
 import {StateBadge} from "../components/StateBadge.tsx"
 import {FlightSchedule} from "../components/FlightSchedule.tsx"
@@ -20,20 +21,29 @@ import {
 
 export function FlightDetailPage() {
     const {flightNumber, date, departureAirport} = useParams()
-    const {flight, isLoading, isError} = useFlight(flightNumber!, date!, departureAirport!)
+
+    return (
+        <ErrorBoundary fallback={<p role="alert">Could not load this flight.</p>}>
+            <Suspense fallback={<CircularProgress/>}>
+                <FlightDetailContent flightNumber={flightNumber!} date={date!} departureAirport={departureAirport!}/>
+            </Suspense>
+        </ErrorBoundary>
+    )
+}
+
+interface FlightDetailContentProps {
+    flightNumber: string
+    date: string
+    departureAirport: string
+}
+
+function FlightDetailContent({flightNumber, date, departureAirport}: FlightDetailContentProps) {
+    const {flight} = useFlight(flightNumber, date, departureAirport)
     const [isDialogOpen, setDialogOpen] = useState(false)
     const [isDepartureDialogOpen, setDepartureDialogOpen] = useState(false)
     const [isArrivalDialogOpen, setArrivalDialogOpen] = useState(false)
     const [delayToEdit, setDelayToEdit] = useState<Delay | null>(null)
     const [delayToRemove, setDelayToRemove] = useState<Delay | null>(null)
-
-    if (isLoading) {
-        return <div>Loading flight...</div>
-    }
-
-    if (isError || !flight) {
-        return <div>Flight could not be loaded</div>
-    }
 
     const departureReason = departureUnavailableReason(flight)
     const arrivalReason = arrivalUnavailableReason(flight)

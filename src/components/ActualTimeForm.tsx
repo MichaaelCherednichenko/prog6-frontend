@@ -1,7 +1,9 @@
 import {Button, Paper, Stack, TextField, Typography} from "@mui/material"
 import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
 import type {ActualTimeFormData} from "../model/Flight.ts"
-import {BRUSSELS_TIME_ZONE, toBrusselsDateTime, toUtcInstant} from "../model/TimeZone.ts"
+import {BRUSSELS_TIME_ZONE, toBrusselsDateTime} from "../model/TimeZone.ts"
+import {actualTimeFormSchema} from "../model/schemas.ts"
 
 interface ActualTimeFormProps {
     label: string
@@ -14,6 +16,8 @@ export function ActualTimeForm({label, onSubmit}: ActualTimeFormProps) {
         handleSubmit,
         formState: {errors, isSubmitting},
     } = useForm<ActualTimeFormData>({
+        resolver: zodResolver(actualTimeFormSchema),
+        mode: "onTouched",
         defaultValues: {
             time: toBrusselsDateTime(new Date()),
         },
@@ -34,11 +38,7 @@ export function ActualTimeForm({label, onSubmit}: ActualTimeFormProps) {
                         error={!!errors.time}
                         helperText={errors.time?.message}
                         slotProps={{inputLabel: {shrink: true}}}
-                        {...register("time", {
-                            required: "A time is required",
-                            validate: (v) =>
-                                new Date(toUtcInstant(v)) <= new Date() || "The time cannot be in the future",
-                        })}
+                        {...register("time")}
                     />
                     <Button type="submit" variant="contained" disabled={isSubmitting}>Record</Button>
                 </Stack>

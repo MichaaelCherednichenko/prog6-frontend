@@ -1,13 +1,15 @@
 import {Button, MenuItem, Paper, Stack, TextField} from "@mui/material"
 import {Controller, useForm} from "react-hook-form"
-import type {NewDelay} from "../model/Delay.ts"
+import {zodResolver} from "@hookform/resolvers/zod"
+import type {DelayFormData} from "../model/Delay.ts"
+import {delayFormSchema} from "../model/schemas.ts"
 import type {Flight} from "../model/Flight.ts"
 import {delayUnavailableReason} from "../model/flightActions.ts"
 import {delayCodes} from "../model/delayCodes.ts"
 
 interface DelayFormProps {
     flight: Flight
-    onSubmit: (data: NewDelay) => void
+    onSubmit: (data: DelayFormData) => void
 }
 
 export function DelayForm({flight, onSubmit}: DelayFormProps) {
@@ -18,7 +20,9 @@ export function DelayForm({flight, onSubmit}: DelayFormProps) {
         handleSubmit,
         control,
         formState: {errors, isSubmitting},
-    } = useForm<NewDelay>({
+    } = useForm<DelayFormData>({
+        resolver: zodResolver(delayFormSchema),
+        mode: "onTouched",
         defaultValues: {
             side: departureReason ? "ARRIVAL" : "DEPARTURE",
             minutes: 15,
@@ -55,17 +59,11 @@ export function DelayForm({flight, onSubmit}: DelayFormProps) {
                         required
                         error={!!errors.minutes}
                         helperText={errors.minutes?.message}
-                        {...register("minutes", {
-                            required: "Minutes are required",
-                            valueAsNumber: true,
-                            validate: (v) =>
-                                Number.isInteger(v) && v > 0 || "Enter a positive whole number",
-                        })}
+                        {...register("minutes", {valueAsNumber: true})}
                     />
                     <Controller
                         name="code"
                         control={control}
-                        rules={{required: "Choose a delay code"}}
                         render={({field, fieldState}) => (
                             <TextField
                                 select
@@ -94,9 +92,7 @@ export function DelayForm({flight, onSubmit}: DelayFormProps) {
                         rows={2}
                         error={!!errors.description}
                         helperText={errors.description?.message}
-                        {...register("description", {
-                            required: "A description is required",
-                        })}
+                        {...register("description")}
                     />
                     <Button type="submit" variant="contained" disabled={isSubmitting}>Register delay</Button>
                 </Stack>

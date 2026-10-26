@@ -2,6 +2,7 @@ import axios from "axios"
 import type {DelayCorrection, NewDelay} from "../model/Delay.ts"
 import type {Flight} from "../model/Flight.ts"
 import type {FlightFilter} from "../model/FlightFilter.ts"
+import {flightSchema} from "../model/schemas.ts"
 
 export async function getFlights(filter: FlightFilter): Promise<Flight[]> {
     const params = Object.fromEntries(Object.entries(filter).filter(([, value]) => value !== ""))
@@ -10,8 +11,8 @@ export async function getFlights(filter: FlightFilter): Promise<Flight[]> {
 }
 
 export async function getFlight(flightNumber: string, date: string, departureAirport: string): Promise<Flight> {
-    const {data: flight} = await axios.get<Flight>(`/api/flights/${flightNumber}/${date}/${departureAirport}`)
-    return flight
+    const {data} = await axios.get(`/api/flights/${flightNumber}/${date}/${departureAirport}`)
+    return flightSchema.parse(data)
 }
 
 export async function registerDelay(flightNumber: string, date: string, departureAirport: string, delay: NewDelay): Promise<Flight> {

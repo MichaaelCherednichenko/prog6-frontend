@@ -1,6 +1,8 @@
 import {Button, Paper, Stack, TextField, Typography} from "@mui/material"
 import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
 import type {Delay, DelayCorrection} from "../model/Delay.ts"
+import {delayCorrectionSchema} from "../model/schemas.ts"
 
 interface DelayCorrectionFormProps {
     delay: Delay
@@ -13,6 +15,8 @@ export function DelayCorrectionForm({delay, onSubmit}: DelayCorrectionFormProps)
         handleSubmit,
         formState: {errors, isSubmitting},
     } = useForm<DelayCorrection>({
+        resolver: zodResolver(delayCorrectionSchema),
+        mode: "onTouched",
         defaultValues: {
             minutes: delay.minutes,
             description: delay.description,
@@ -33,12 +37,7 @@ export function DelayCorrectionForm({delay, onSubmit}: DelayCorrectionFormProps)
                         required
                         error={!!errors.minutes}
                         helperText={errors.minutes?.message}
-                        {...register("minutes", {
-                            required: "Minutes are required",
-                            valueAsNumber: true,
-                            validate: (v) =>
-                                Number.isInteger(v) && v > 0 || "Enter a positive whole number",
-                        })}
+                        {...register("minutes", {valueAsNumber: true})}
                     />
                     <TextField
                         label="Description"
@@ -49,9 +48,7 @@ export function DelayCorrectionForm({delay, onSubmit}: DelayCorrectionFormProps)
                         rows={2}
                         error={!!errors.description}
                         helperText={errors.description?.message}
-                        {...register("description", {
-                            required: "A description is required",
-                        })}
+                        {...register("description")}
                     />
                     <Button type="submit" variant="contained" disabled={isSubmitting}>Save delay</Button>
                 </Stack>
