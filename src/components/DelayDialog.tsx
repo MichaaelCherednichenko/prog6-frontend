@@ -11,24 +11,20 @@ interface DelayDialogProps {
 }
 
 export function DelayDialog({flight, isOpen, onClose}: DelayDialogProps) {
-    const {isPending, isError, registerDelay} =
-        useRegisterDelay(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
+    const {isPending, errorMessage, reset, registerDelay} = useRegisterDelay(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
 
     function handleSubmit(delay: DelayFormData) {
-        registerDelay(delay)
+        registerDelay(delay, {onSuccess: onClose})
+    }
+
+    function handleClose() {
+        reset()
         onClose()
     }
 
-    if (isPending) {
-        return <div>Registering delay...</div>
-    }
-    if (isError) {
-        return <div>Error registering delay!</div>
-    }
-
     return (
-        <Dialog open={isOpen} onClose={onClose}>
-            <DelayForm flight={flight} onSubmit={handleSubmit}/>
+        <Dialog open={isOpen} onClose={handleClose}>
+            <DelayForm flight={flight} onSubmit={handleSubmit} isPending={isPending} errorMessage={errorMessage}/>
         </Dialog>
     )
 }

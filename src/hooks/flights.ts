@@ -3,7 +3,7 @@ import type {FlightFilter} from "../model/FlightFilter.ts"
 import {getFlight, getFlights} from "../services/flightService.ts"
 
 export function useFlights(filter: FlightFilter) {
-    const {isLoading, isError, data: flights} = useQuery({
+    const {isLoading, isError, data: flights, refetch} = useQuery({
         queryKey: ["flights", filter],
         queryFn: () => getFlights(filter),
         placeholderData: keepPreviousData,
@@ -13,6 +13,7 @@ export function useFlights(filter: FlightFilter) {
         isLoading,
         isError,
         flights,
+        refetch,
     }
 }
 

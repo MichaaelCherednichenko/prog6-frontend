@@ -11,24 +11,20 @@ interface RecordDepartureDialogProps {
 }
 
 export function RecordDepartureDialog({flight, isOpen, onClose}: RecordDepartureDialogProps) {
-    const {isPending, isError, recordDeparture} =
-        useRecordDeparture(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
+    const {isPending, errorMessage, reset, recordDeparture} = useRecordDeparture(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
 
     function handleSubmit(data: ActualTimeFormData) {
-        recordDeparture(toUtcInstant(data.time))
+        recordDeparture(toUtcInstant(data.time), {onSuccess: onClose})
+    }
+
+    function handleClose() {
+        reset()
         onClose()
     }
 
-    if (isPending) {
-        return <div>Recording departure...</div>
-    }
-    if (isError) {
-        return <div>Error recording departure!</div>
-    }
-
     return (
-        <Dialog open={isOpen} onClose={onClose}>
-            <ActualTimeForm label="Actual departure time" onSubmit={handleSubmit}/>
+        <Dialog open={isOpen} onClose={handleClose}>
+            <ActualTimeForm label="Actual departure time" onSubmit={handleSubmit} isPending={isPending} errorMessage={errorMessage}/>
         </Dialog>
     )
 }

@@ -1,4 +1,4 @@
-import type {ReactNode} from "react"
+ import type {ReactNode} from "react"
 import type {Role, User} from "../model/User.ts"
 import {CurrentUserContext} from "./CurrentUserContext.ts"
 

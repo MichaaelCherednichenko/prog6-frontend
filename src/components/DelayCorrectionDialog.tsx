@@ -11,24 +11,20 @@ interface DelayCorrectionDialogProps {
 }
 
 export function DelayCorrectionDialog({flight, delay, onClose}: DelayCorrectionDialogProps) {
-    const {isPending, isError, correctDelay} =
-        useCorrectDelay(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
+    const {isPending, errorMessage, reset, correctDelay} = useCorrectDelay(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
 
     function handleSubmit(correction: DelayCorrection) {
-        correctDelay({delayId: delay!.id, correction})
+        correctDelay({delayId: delay!.id, correction}, {onSuccess: onClose})
+    }
+
+    function handleClose() {
+        reset()
         onClose()
     }
 
-    if (isPending) {
-        return <div>Saving delay...</div>
-    }
-    if (isError) {
-        return <div>Error saving delay!</div>
-    }
-
     return (
-        <Dialog open={delay !== null} onClose={onClose}>
-            {delay && <DelayCorrectionForm delay={delay} onSubmit={handleSubmit}/>}
+        <Dialog open={delay !== null} onClose={handleClose}>
+            {delay && <DelayCorrectionForm delay={delay} onSubmit={handleSubmit} isPending={isPending} errorMessage={errorMessage}/>}
         </Dialog>
     )
 }

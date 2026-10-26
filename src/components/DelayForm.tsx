@@ -1,4 +1,4 @@
-import {Button, MenuItem, Paper, Stack, TextField} from "@mui/material"
+import {Alert, Button, MenuItem, Paper, Stack, TextField} from "@mui/material"
 import {Controller, useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import type {DelayFormData} from "../model/Delay.ts"
@@ -10,9 +10,11 @@ import {delayCodes} from "../model/delayCodes.ts"
 interface DelayFormProps {
     flight: Flight
     onSubmit: (data: DelayFormData) => void
+    isPending: boolean
+    errorMessage: string | null
 }
 
-export function DelayForm({flight, onSubmit}: DelayFormProps) {
+export function DelayForm({flight, onSubmit, isPending, errorMessage}: DelayFormProps) {
     const departureReason = delayUnavailableReason(flight, "DEPARTURE")
     const arrivalReason = delayUnavailableReason(flight, "ARRIVAL")
     const {
@@ -94,7 +96,10 @@ export function DelayForm({flight, onSubmit}: DelayFormProps) {
                         helperText={errors.description?.message}
                         {...register("description")}
                     />
-                    <Button type="submit" variant="contained" disabled={isSubmitting}>Register delay</Button>
+                    {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+                    <Button type="submit" variant="contained" disabled={isSubmitting || isPending}>
+                        {errorMessage ? "Try again" : "Register delay"}
+                    </Button>
                 </Stack>
             </form>
         </Paper>

@@ -11,24 +11,20 @@ interface RecordArrivalDialogProps {
 }
 
 export function RecordArrivalDialog({flight, isOpen, onClose}: RecordArrivalDialogProps) {
-    const {isPending, isError, recordArrival} =
-        useRecordArrival(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
+    const {isPending, errorMessage, reset, recordArrival} = useRecordArrival(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
 
     function handleSubmit(data: ActualTimeFormData) {
-        recordArrival(toUtcInstant(data.time))
+        recordArrival(toUtcInstant(data.time), {onSuccess: onClose})
+    }
+
+    function handleClose() {
+        reset()
         onClose()
     }
 
-    if (isPending) {
-        return <div>Recording arrival...</div>
-    }
-    if (isError) {
-        return <div>Error recording arrival!</div>
-    }
-
     return (
-        <Dialog open={isOpen} onClose={onClose}>
-            <ActualTimeForm label="Actual arrival time" onSubmit={handleSubmit}/>
+        <Dialog open={isOpen} onClose={handleClose}>
+            <ActualTimeForm label="Actual arrival time" onSubmit={handleSubmit} isPending={isPending} errorMessage={errorMessage}/>
         </Dialog>
     )
 }

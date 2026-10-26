@@ -1,4 +1,4 @@
-import {Button, Paper, Stack, TextField, Typography} from "@mui/material"
+import {Alert, Button, Paper, Stack, TextField, Typography} from "@mui/material"
 import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import type {ActualTimeFormData} from "../model/Flight.ts"
@@ -8,9 +8,11 @@ import {actualTimeFormSchema} from "../model/schemas.ts"
 interface ActualTimeFormProps {
     label: string
     onSubmit: (data: ActualTimeFormData) => void
+    isPending: boolean
+    errorMessage: string | null
 }
 
-export function ActualTimeForm({label, onSubmit}: ActualTimeFormProps) {
+export function ActualTimeForm({label, onSubmit, isPending, errorMessage}: ActualTimeFormProps) {
     const {
         register,
         handleSubmit,
@@ -40,7 +42,10 @@ export function ActualTimeForm({label, onSubmit}: ActualTimeFormProps) {
                         slotProps={{inputLabel: {shrink: true}}}
                         {...register("time")}
                     />
-                    <Button type="submit" variant="contained" disabled={isSubmitting}>Record</Button>
+                    {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+                    <Button type="submit" variant="contained" disabled={isSubmitting || isPending}>
+                        {errorMessage ? "Try again" : "Record"}
+                    </Button>
                 </Stack>
             </form>
         </Paper>

@@ -1,8 +1,10 @@
 import {Suspense, useState} from "react"
 import {Link, useParams} from "react-router"
+import {QueryErrorResetBoundary} from "@tanstack/react-query"
 import {ErrorBoundary} from "react-error-boundary"
-import {Button, Card, CardContent, CircularProgress, Stack, Typography} from "@mui/material"
+import {Box, Button, Card, CardContent, CircularProgress, Stack, Typography} from "@mui/material"
 import {useFlight} from "../hooks/flights.ts"
+import {LoadError} from "../components/LoadError.tsx"
 import {StateBadge} from "../components/StateBadge.tsx"
 import {FlightSchedule} from "../components/FlightSchedule.tsx"
 import {DelayList} from "../components/DelayList.tsx"
@@ -23,11 +25,22 @@ export function FlightDetailPage() {
     const {flightNumber, date, departureAirport} = useParams()
 
     return (
-        <ErrorBoundary fallback={<p role="alert">Could not load this flight.</p>}>
-            <Suspense fallback={<CircularProgress/>}>
-                <FlightDetailContent flightNumber={flightNumber!} date={date!} departureAirport={departureAirport!}/>
-            </Suspense>
-        </ErrorBoundary>
+        <QueryErrorResetBoundary>
+            {({reset}) => (
+                <ErrorBoundary
+                    onReset={reset}
+                    fallbackRender={({resetErrorBoundary}) => (
+                        <Box sx={{p: 2, maxWidth: 720}}>
+                            <LoadError message="Could not load this flight." onRetry={resetErrorBoundary}/>
+                        </Box>
+                    )}
+                >
+                    <Suspense fallback={<CircularProgress/>}>
+                        <FlightDetailContent flightNumber={flightNumber!} date={date!} departureAirport={departureAirport!}/>
+                    </Suspense>
+                </ErrorBoundary>
+            )}
+        </QueryErrorResetBoundary>
     )
 }
 

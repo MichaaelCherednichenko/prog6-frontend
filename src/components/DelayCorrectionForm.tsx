@@ -1,4 +1,4 @@
-import {Button, Paper, Stack, TextField, Typography} from "@mui/material"
+import {Alert, Button, Paper, Stack, TextField, Typography} from "@mui/material"
 import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import type {Delay, DelayCorrection} from "../model/Delay.ts"
@@ -7,9 +7,11 @@ import {delayCorrectionSchema} from "../model/schemas.ts"
 interface DelayCorrectionFormProps {
     delay: Delay
     onSubmit: (data: DelayCorrection) => void
+    isPending: boolean
+    errorMessage: string | null
 }
 
-export function DelayCorrectionForm({delay, onSubmit}: DelayCorrectionFormProps) {
+export function DelayCorrectionForm({delay, onSubmit, isPending, errorMessage}: DelayCorrectionFormProps) {
     const {
         register,
         handleSubmit,
@@ -50,7 +52,10 @@ export function DelayCorrectionForm({delay, onSubmit}: DelayCorrectionFormProps)
                         helperText={errors.description?.message}
                         {...register("description")}
                     />
-                    <Button type="submit" variant="contained" disabled={isSubmitting}>Save delay</Button>
+                    {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+                    <Button type="submit" variant="contained" disabled={isSubmitting || isPending}>
+                        {errorMessage ? "Try again" : "Save delay"}
+                    </Button>
                 </Stack>
             </form>
         </Paper>

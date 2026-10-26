@@ -6,6 +6,7 @@ import type {FlightFilter} from "../model/FlightFilter.ts"
 import {dateParamSchema, flightStatusSchema} from "../model/schemas.ts"
 import {FlightCard} from "../components/FlightCard.tsx"
 import {FlightFilters} from "../components/FlightFilters.tsx"
+import {LoadError} from "../components/LoadError.tsx"
 
 function today() {
     return new Date().toLocaleDateString("sv-SE")
@@ -27,7 +28,7 @@ function filterOf(searchParams: URLSearchParams): FlightFilter {
 export function FlightListPage() {
     const [searchParams, setSearchParams] = useSearchParams()
     const filter = filterOf(searchParams)
-    const {isLoading, isError, flights} = useFlights(filter)
+    const {isLoading, isError, flights, refetch} = useFlights(filter)
     const [shownFlight, setShownFlight] = useState<string | null>(null)
 
     function handleSearch(newFilter: FlightFilter) {
@@ -38,7 +39,7 @@ export function FlightListPage() {
         <Stack spacing={2} sx={{p: 2, maxWidth: 960}}>
             <FlightFilters key={searchParams.toString()} filter={filter} onSearch={handleSearch}/>
             {isLoading && <div>Loading flights...</div>}
-            {isError && <div>Flights could not be loaded</div>}
+            {isError && <LoadError message="Flights could not be loaded" onRetry={() => refetch()}/>}
             {flights && flights.length === 0 &&
                 <Typography>No flights match the current selection</Typography>}
             {flights?.map(flight => {

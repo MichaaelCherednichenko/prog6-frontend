@@ -1,5 +1,6 @@
 import {useMutation, useQueryClient} from "@tanstack/react-query"
 import {correctDelay} from "../services/flightService.ts"
+import {errorMessageOf} from "../services/apiError.ts"
 import type {DelayCorrection} from "../model/Delay.ts"
 
 interface CorrectDelayRequest {
@@ -13,6 +14,8 @@ export function useCorrectDelay(flightNumber: string, date: string, departureAir
         mutate,
         isPending,
         isError,
+        error,
+        reset,
     } = useMutation({
         mutationFn: ({delayId, correction}: CorrectDelayRequest) =>
             correctDelay(flightNumber, date, departureAirport, delayId, correction),
@@ -21,7 +24,8 @@ export function useCorrectDelay(flightNumber: string, date: string, departureAir
 
     return {
         isPending,
-        isError,
+        errorMessage: isError ? errorMessageOf(error, "The delay could not be saved") : null,
+        reset,
         correctDelay: mutate,
     }
 }

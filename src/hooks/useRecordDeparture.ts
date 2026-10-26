@@ -1,5 +1,6 @@
 import {useMutation, useQueryClient} from "@tanstack/react-query"
 import {recordDeparture} from "../services/flightService.ts"
+import {errorMessageOf} from "../services/apiError.ts"
 
 export function useRecordDeparture(flightNumber: string, date: string, departureAirport: string) {
     const queryClient = useQueryClient()
@@ -7,6 +8,8 @@ export function useRecordDeparture(flightNumber: string, date: string, departure
         mutate,
         isPending,
         isError,
+        error,
+        reset,
     } = useMutation({
         mutationFn: (time: string) => recordDeparture(flightNumber, date, departureAirport, time),
         onSuccess: () => queryClient.invalidateQueries({queryKey: ["flights"]}),
@@ -14,7 +17,8 @@ export function useRecordDeparture(flightNumber: string, date: string, departure
 
     return {
         isPending,
-        isError,
+        errorMessage: isError ? errorMessageOf(error, "The departure could not be recorded") : null,
+        reset,
         recordDeparture: mutate,
     }
 }
