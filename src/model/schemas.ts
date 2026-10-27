@@ -50,3 +50,53 @@ export const flightSchema = z.object({
     loadFinal: z.boolean(),
     delays: z.array(delaySchema),
 })
+
+export const uldSchema = z.object({
+    code: z.string(),
+    weight: z.number(),
+    weightUnit: z.string(),
+    destination: z.string(),
+    position: z.string().nullable(),
+})
+
+export const loadSchema = z.object({
+    flightNumber: z.string(),
+    scheduledDepartureDate: z.iso.date(),
+    departureAirport: z.string(),
+    arrivalAirport: z.string(),
+    aircraftType: z.string(),
+    scheduledDeparture: z.iso.datetime(),
+    estimatedDeparture: z.iso.datetime(),
+    loadingWindowOpens: z.iso.datetime(),
+    loadingWindowCloses: z.iso.datetime(),
+    finalised: z.boolean(),
+    flightDeparted: z.boolean(),
+    ulds: z.array(uldSchema),
+})
+
+export const finalLoadSchema = z.object({
+    flightNumber: z.string(),
+    scheduledDepartureDate: z.iso.date(),
+    departureAirport: z.string(),
+    loaded: z.array(uldSchema),
+    leftBehind: z.array(uldSchema),
+})
+
+export const floorPlanSchema = z.object({
+    aircraftType: z.string(),
+    doorPosition: z.string(),
+    positions: z.array(z.object({
+        code: z.string(),
+        kind: z.enum(["LEFT", "RIGHT", "NOSE", "TAIL"]),
+    })),
+})
+
+export const checkReportSchema = z.object({
+    allHardChecksPassed: z.boolean(),
+    checks: z.array(z.object({
+        name: z.string(),
+        kind: z.enum(["HARD", "SOFT"]),
+        passed: z.boolean(),
+        failureReason: z.string().nullable(),
+    })),
+})
