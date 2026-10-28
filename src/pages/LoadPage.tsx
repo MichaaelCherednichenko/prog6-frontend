@@ -7,6 +7,7 @@ import {useFloorPlan, useLoad} from "../hooks/load.ts"
 import {FloorPlanView} from "../components/FloorPlanView.tsx"
 import {LoadError} from "../components/LoadError.tsx"
 import {LoadingWindowStatus} from "../components/LoadingWindowStatus.tsx"
+import {UldList} from "../components/UldList.tsx"
 
 export function LoadPage() {
     const {flightNumber, date, departureAirport} = useParams()
@@ -65,6 +66,12 @@ function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
                 <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Main deck</Typography>
                     <FloorPlanView floorPlan={floorPlan} ulds={load.ulds}/>
+                </CardContent>
+            </Card>
+            <Card variant="outlined">
+                <CardContent>
+                    <Typography variant="subtitle1" gutterBottom>Booked ULDs</Typography>
+                    <UldList ulds={load.ulds}/>
                 </CardContent>
             </Card>
         </Stack>
