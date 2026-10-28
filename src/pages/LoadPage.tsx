@@ -1,0 +1,72 @@
+import {Suspense} from "react"
+import {Link, useParams} from "react-router"
+import {QueryErrorResetBoundary} from "@tanstack/react-query"
+import {ErrorBoundary} from "react-error-boundary"
+import {Box, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography} from "@mui/material"
+import {useFloorPlan, useLoad} from "../hooks/load.ts"
+import {FloorPlanView} from "../components/FloorPlanView.tsx"
+import {LoadError} from "../components/LoadError.tsx"
+import {LoadingWindowStatus} from "../components/LoadingWindowStatus.tsx"
+
+export function LoadPage() {
+    const {flightNumber, date, departureAirport} = useParams()
+
+    return (
+        <QueryErrorResetBoundary>
+            {({reset}) => (
+                <ErrorBoundary
+                    onReset={reset}
+                    fallbackRender={({resetErrorBoundary}) => (
+                        <Box sx={{p: 2, maxWidth: 960}}>
+                            <LoadError message="Could not load this load." onRetry={resetErrorBoundary}/>
+                        </Box>
+                    )}
+                >
+                    <Suspense fallback={<CircularProgress/>}>
+                        <LoadContent flightNumber={flightNumber!} date={date!} departureAirport={departureAirport!}/>
+                    </Suspense>
+                </ErrorBoundary>
+            )}
+        </QueryErrorResetBoundary>
+    )
+}
+
+interface LoadContentProps {
+    flightNumber: string
+    date: string
+    departureAirport: string
+}
+
+function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
+    const {load} = useLoad(flightNumber, date, departureAirport)
+    const {floorPlan} = useFloorPlan(flightNumber, date, departureAirport)
+
+    return (
+        <Stack spacing={2} sx={{p: 2, maxWidth: 1800}}>
+            <Button component={Link} to={`/flights/${flightNumber}/${date}/${departureAirport}`} sx={{alignSelf: "flex-start"}}>
+                Back to flight
+            </Button>
+            <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
+                <Typography variant="h5">Load {load.flightNumber}</Typography>
+                <Typography>{load.departureAirport} - {load.arrivalAirport}</Typography>
+                {load.finalised && <Chip size="small" color="success" label="FINAL"/>}
+                {load.flightDeparted && <Chip size="small" color="warning" label="DEPARTED"/>}
+            </Stack>
+            <Typography variant="body2" color="text.secondary">
+                {load.scheduledDepartureDate}, {load.aircraftType}, {load.ulds.length} booked ULDs
+            </Typography>
+            <Card variant="outlined">
+                <CardContent>
+                    <Typography variant="subtitle1" gutterBottom>Loading window</Typography>
+                    <LoadingWindowStatus load={load}/>
+                </CardContent>
+            </Card>
+            <Card variant="outlined">
+                <CardContent>
+                    <Typography variant="subtitle1" gutterBottom>Main deck</Typography>
+                    <FloorPlanView floorPlan={floorPlan} ulds={load.ulds}/>
+                </CardContent>
+            </Card>
+        </Stack>
+    )
+}

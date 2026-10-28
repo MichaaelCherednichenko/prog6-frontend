@@ -64,7 +64,10 @@ function FlightDetailContent({flightNumber, date, departureAirport}: FlightDetai
 
     return (
         <Stack spacing={2} sx={{p: 2, maxWidth: 720}}>
-            <Button component={Link} to="/flights" sx={{alignSelf: "flex-start"}}>Back to flights</Button>
+            <Stack direction="row" sx={{justifyContent: "space-between"}}>
+                <Button component={Link} to="/flights">Back to flights</Button>
+                <Button component={Link} to="load" variant="outlined">Open load</Button>
+            </Stack>
             <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
                 <Typography variant="h5">{flight.flightNumber}</Typography>
                 <Typography>{flight.departureAirport} - {flight.arrivalAirport}</Typography>

@@ -7,6 +7,7 @@ import {AppHeader} from "./components/AppHeader.tsx"
 import {CurrentUserProvider} from "./context/CurrentUserProvider.tsx"
 import {FlightDetailPage} from "./pages/FlightDetailPage.tsx"
 import {FlightListPage} from "./pages/FlightListPage.tsx"
+import {LoadPage} from "./pages/LoadPage.tsx"
 
 axios.defaults.baseURL = "http://localhost:8080"
 const queryClient = new QueryClient()
@@ -27,6 +28,7 @@ function App() {
                     <BrowserRouter>
                         <AppHeader/>
                         <Routes>
+                            <Route path="/flights/:flightNumber/:date/:departureAirport/load" element={<LoadPage/>}/>
                             <Route path="/flights/:flightNumber/:date/:departureAirport" element={<FlightDetailPage/>}/>
                             <Route path="/flights" element={<FlightListPage/>}/>
                             <Route path="/" element={<Navigate to="/flights"/>}/>
