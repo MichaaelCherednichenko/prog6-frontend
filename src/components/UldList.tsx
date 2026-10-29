@@ -1,7 +1,7 @@
 import {Alert, Button, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography} from "@mui/material"
 import type {FloorPlan} from "../model/FloorPlan.ts"
 import type {Load} from "../model/Load.ts"
-import {loadingWindowStatus} from "../model/loadingWindow.ts"
+import {canChangeLoad} from "../model/loadingWindow.ts"
 import {usePlaceUld} from "../hooks/usePlaceUld.ts"
 import {useUnplaceUld} from "../hooks/useUnplaceUld.ts"
 
@@ -20,7 +20,7 @@ export function UldList({load, floorPlan}: UldListProps) {
     }
 
     const placed = ulds.filter(uld => uld.position !== null).length
-    const canChange = loadingWindowStatus(load) === "OPEN" && !load.finalised && !load.flightDeparted
+    const canChange = canChangeLoad(load)
     const isBusy = isPlacing || isRemoving
     const freePositions = (uldCode: string) => floorPlan.positions.filter(position => !ulds.some(uld => uld.code !== uldCode && uld.position === position.code))
 

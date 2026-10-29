@@ -20,10 +20,11 @@ export function useFloorPlan(flightNumber: string, date: string, departureAirpor
     return {floorPlan}
 }
 
-export function useChecks(flightNumber: string, date: string, departureAirport: string) {
+export function useChecks(flightNumber: string, date: string, departureAirport: string, enabled: boolean) {
     const {isLoading, isFetching, isError, error, data: report, refetch} = useQuery({
         queryKey: ["flights", flightNumber, date, departureAirport, "load", "checks"],
         queryFn: () => getChecks(flightNumber, date, departureAirport),
+        enabled,
         retry: false,
     })
 

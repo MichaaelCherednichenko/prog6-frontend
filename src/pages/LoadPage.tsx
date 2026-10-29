@@ -6,6 +6,7 @@ import {Box, Button, Card, CardContent, Chip, CircularProgress, Stack, Typograph
 import {useFloorPlan, useLoad} from "../hooks/load.ts"
 import {FloorPlanView} from "../components/FloorPlanView.tsx"
 import {LoadError} from "../components/LoadError.tsx"
+import {LoadChecks} from "../components/LoadChecks.tsx"
 import {LoadingWindowStatus} from "../components/LoadingWindowStatus.tsx"
 import {UldList} from "../components/UldList.tsx"
 
@@ -72,6 +73,12 @@ function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
                 <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Booked ULDs</Typography>
                     <UldList load={load} floorPlan={floorPlan}/>
+                </CardContent>
+            </Card>
+            <Card variant="outlined">
+                <CardContent>
+                    <Typography variant="subtitle1" gutterBottom>Checks</Typography>
+                    <LoadChecks load={load}/>
                 </CardContent>
             </Card>
         </Stack>

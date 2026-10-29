@@ -11,3 +11,7 @@ export function loadingWindowStatus(load: Load, now: Date = new Date()): Loading
     }
     return "OPEN"
 }
+
+export function canChangeLoad(load: Load, now: Date = new Date()): boolean {
+    return loadingWindowStatus(load, now) === "OPEN" && !load.finalised && !load.flightDeparted
+}
