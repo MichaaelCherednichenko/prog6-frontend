@@ -71,7 +71,7 @@ function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
             <Card variant="outlined">
                 <CardContent>
                     <Typography variant="subtitle1" gutterBottom>Booked ULDs</Typography>
-                    <UldList ulds={load.ulds}/>
+                    <UldList load={load} floorPlan={floorPlan}/>
                 </CardContent>
             </Card>
         </Stack>

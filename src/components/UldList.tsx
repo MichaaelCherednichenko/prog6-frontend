@@ -1,29 +1,58 @@
-import {Table, TableBody, TableCell, TableHead, TableRow, Typography} from "@mui/material"
-import type {Uld} from "../model/Load.ts"
+import {Alert, Button, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography} from "@mui/material"
+import type {FloorPlan} from "../model/FloorPlan.ts"
+import type {Load} from "../model/Load.ts"
+import {loadingWindowStatus} from "../model/loadingWindow.ts"
+import {usePlaceUld} from "../hooks/usePlaceUld.ts"
+import {useUnplaceUld} from "../hooks/useUnplaceUld.ts"
 
 interface UldListProps {
-    ulds: Uld[]
+    load: Load
+    floorPlan: FloorPlan
 }
 
-export function UldList({ulds}: UldListProps) {
+export function UldList({load, floorPlan}: UldListProps) {
+    const {flightNumber, scheduledDepartureDate, departureAirport, ulds} = load
+    const {placeUld, isPending: isPlacing, errorMessage: placeError, reset: resetPlace} = usePlaceUld(flightNumber, scheduledDepartureDate, departureAirport)
+    const {unplaceUld, isPending: isRemoving, errorMessage: removeError, reset: resetRemove} = useUnplaceUld(flightNumber, scheduledDepartureDate, departureAirport)
+
     if (ulds.length === 0) {
         return <Typography color="text.secondary">No ULDs are booked on this flight yet.</Typography>
     }
 
     const placed = ulds.filter(uld => uld.position !== null).length
+    const canChange = loadingWindowStatus(load) === "OPEN" && !load.finalised && !load.flightDeparted
+    const isBusy = isPlacing || isRemoving
+    const freePositions = (uldCode: string) => floorPlan.positions.filter(position => !ulds.some(uld => uld.code !== uldCode && uld.position === position.code))
+
+    function handlePlace(uldCode: string, position: string) {
+        resetRemove()
+        placeUld({uldCode, position})
+    }
+
+    function handleRemove(uldCode: string) {
+        resetPlace()
+        unplaceUld(uldCode)
+    }
 
     return (
         <>
             <Typography variant="body2" color="text.secondary" gutterBottom>
                 {ulds.length} booked, {placed} placed, {ulds.length - placed} not placed
             </Typography>
-            <Table size="small">
+            {!canChange && (
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                    ULDs can only be placed while the loading window is open and the load is not final.
+                </Typography>
+            )}
+            {(placeError ?? removeError) && <Alert severity="error" sx={{mb: 1}}>{placeError ?? removeError}</Alert>}
+            <Table size="small" sx={{tableLayout: "fixed"}}>
                 <TableHead>
                     <TableRow>
-                        <TableCell>ULD</TableCell>
-                        <TableCell>Weight</TableCell>
-                        <TableCell>Destination</TableCell>
-                        <TableCell>Position</TableCell>
+                        <TableCell sx={{width: "25%"}}>ULD</TableCell>
+                        <TableCell sx={{width: "20%"}}>Weight</TableCell>
+                        <TableCell sx={{width: "20%"}}>Destination</TableCell>
+                        <TableCell sx={{width: "20%"}}>Position</TableCell>
+                        <TableCell sx={{width: "15%"}}/>
                     </TableRow>
                 </TableHead>
                 <TableBody>
@@ -32,7 +61,24 @@ export function UldList({ulds}: UldListProps) {
                             <TableCell>{uld.code}</TableCell>
                             <TableCell>{uld.weight} {uld.weightUnit}</TableCell>
                             <TableCell>{uld.destination}</TableCell>
-                            <TableCell>{uld.position ?? "Not placed"}</TableCell>
+                            <TableCell>
+                                <TextField select size="small" sx={{width: 150}} disabled={!canChange || isBusy}
+                                           value={uld.position ?? ""}
+                                           onChange={event => handlePlace(uld.code, event.target.value)}
+                                           slotProps={{select: {displayEmpty: true}}}>
+                                    <MenuItem value="" disabled>Not placed</MenuItem>
+                                    {freePositions(uld.code).map(position => (
+                                        <MenuItem key={position.code} value={position.code}>{position.code}</MenuItem>
+                                    ))}
+                                </TextField>
+                            </TableCell>
+                            <TableCell>
+                                {uld.position !== null && (
+                                    <Button size="small" disabled={!canChange || isBusy} onClick={() => handleRemove(uld.code)}>
+                                        Remove
+                                    </Button>
+                                )}
+                            </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
