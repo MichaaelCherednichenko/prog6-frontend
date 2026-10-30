@@ -14,7 +14,10 @@ export function DelayCorrectionDialog({flight, delay, onClose}: DelayCorrectionD
     const {isPending, errorMessage, reset, correctDelay} = useCorrectDelay(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
 
     function handleSubmit(correction: DelayCorrection) {
-        correctDelay({delayId: delay!.id, correction}, {onSuccess: onClose})
+        if (delay === null) {
+            return
+        }
+        correctDelay({delayId: delay.id, correction}, {onSuccess: onClose})
     }
 
     function handleClose() {

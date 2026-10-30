@@ -4,8 +4,10 @@ import {toUtcInstant} from "./TimeZone.ts"
 export const MIN_DELAY_MINUTES = 1
 export const MAX_DELAY_MINUTES = 720
 
+export const delaySideSchema = z.enum(["DEPARTURE", "ARRIVAL"])
+
 export const delayFormSchema = z.object({
-    side: z.enum(["DEPARTURE", "ARRIVAL"]),
+    side: delaySideSchema,
     minutes: z.number({error: "Enter the delay in minutes"})
         .int("Enter a whole number")
         .min(MIN_DELAY_MINUTES, `At least ${MIN_DELAY_MINUTES} minute`)
@@ -24,9 +26,15 @@ export const actualTimeFormSchema = z.object({
 
 export const dateParamSchema = z.iso.date()
 
+export const flightParamsSchema = z.object({
+    flightNumber: z.string().min(1),
+    date: dateParamSchema,
+    departureAirport: z.string().min(1),
+})
+
 export const delaySchema = z.object({
     id: z.string(),
-    side: z.enum(["DEPARTURE", "ARRIVAL"]),
+    side: delaySideSchema,
     minutes: z.number(),
     code: z.string(),
     description: z.string(),
@@ -82,21 +90,29 @@ export const finalLoadSchema = z.object({
     leftBehind: z.array(uldSchema),
 })
 
+export const positionKindSchema = z.enum(["LEFT", "RIGHT", "NOSE", "TAIL"])
+
+export const positionSchema = z.object({
+    code: z.string(),
+    kind: positionKindSchema,
+})
+
 export const floorPlanSchema = z.object({
     aircraftType: z.string(),
     doorPosition: z.string(),
-    positions: z.array(z.object({
-        code: z.string(),
-        kind: z.enum(["LEFT", "RIGHT", "NOSE", "TAIL"]),
-    })),
+    positions: z.array(positionSchema),
+})
+
+export const checkKindSchema = z.enum(["HARD", "SOFT"])
+
+export const checkResultSchema = z.object({
+    name: z.string(),
+    kind: checkKindSchema,
+    passed: z.boolean(),
+    failureReason: z.string().nullable(),
 })
 
 export const checkReportSchema = z.object({
     allHardChecksPassed: z.boolean(),
-    checks: z.array(z.object({
-        name: z.string(),
-        kind: z.enum(["HARD", "SOFT"]),
-        passed: z.boolean(),
-        failureReason: z.string().nullable(),
-    })),
+    checks: z.array(checkResultSchema),
 })

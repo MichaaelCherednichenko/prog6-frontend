@@ -4,14 +4,20 @@ import {QueryErrorResetBoundary} from "@tanstack/react-query"
 import {ErrorBoundary} from "react-error-boundary"
 import {Box, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography} from "@mui/material"
 import {useFloorPlan, useLoad} from "../hooks/load.ts"
+import {flightParamsSchema} from "../model/schemas.ts"
 import {FloorPlanView} from "../components/FloorPlanView.tsx"
+import {InvalidFlightAddress} from "../components/InvalidFlightAddress.tsx"
 import {LoadError} from "../components/LoadError.tsx"
 import {LoadChecks} from "../components/LoadChecks.tsx"
 import {LoadingWindowStatus} from "../components/LoadingWindowStatus.tsx"
 import {UldList} from "../components/UldList.tsx"
 
 export function LoadPage() {
-    const {flightNumber, date, departureAirport} = useParams()
+    const params = flightParamsSchema.safeParse(useParams())
+    if (!params.success) {
+        return <InvalidFlightAddress/>
+    }
+    const {flightNumber, date, departureAirport} = params.data
 
     return (
         <QueryErrorResetBoundary>
@@ -25,7 +31,7 @@ export function LoadPage() {
                     )}
                 >
                     <Suspense fallback={<CircularProgress/>}>
-                        <LoadContent flightNumber={flightNumber!} date={date!} departureAirport={departureAirport!}/>
+                        <LoadContent flightNumber={flightNumber} date={date} departureAirport={departureAirport}/>
                     </Suspense>
                 </ErrorBoundary>
             )}

@@ -1,30 +1,8 @@
-export type Uld = {
-    code: string
-    weight: number
-    weightUnit: string
-    destination: string
-    position: string | null
-}
+import {z} from "zod"
+import {finalLoadSchema, loadSchema, uldSchema} from "./schemas.ts"
 
-export type Load = {
-    flightNumber: string
-    scheduledDepartureDate: string
-    departureAirport: string
-    arrivalAirport: string
-    aircraftType: string
-    scheduledDeparture: string
-    estimatedDeparture: string
-    loadingWindowOpens: string
-    loadingWindowCloses: string
-    finalised: boolean
-    flightDeparted: boolean
-    ulds: Uld[]
-}
+export type Uld = z.infer<typeof uldSchema>
 
-export type FinalLoad = {
-    flightNumber: string
-    scheduledDepartureDate: string
-    departureAirport: string
-    loaded: Uld[]
-    leftBehind: Uld[]
-}
+export type Load = z.infer<typeof loadSchema>
+
+export type FinalLoad = z.infer<typeof finalLoadSchema>

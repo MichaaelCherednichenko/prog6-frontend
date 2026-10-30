@@ -1,15 +1,9 @@
 import {z} from "zod"
-import {delayCorrectionSchema, delayFormSchema} from "./schemas.ts"
+import {delayCorrectionSchema, delayFormSchema, delaySchema, delaySideSchema} from "./schemas.ts"
 
-export type DelaySide = "DEPARTURE" | "ARRIVAL"
+export type DelaySide = z.infer<typeof delaySideSchema>
 
-export type Delay = {
-    id: string
-    side: DelaySide
-    minutes: number
-    code: string
-    description: string
-}
+export type Delay = z.infer<typeof delaySchema>
 
 export type NewDelay = Omit<Delay, "id">
 

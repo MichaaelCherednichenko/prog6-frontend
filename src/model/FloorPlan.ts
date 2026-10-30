@@ -1,12 +1,8 @@
-export type PositionKind = "LEFT" | "RIGHT" | "NOSE" | "TAIL"
+import {z} from "zod"
+import {floorPlanSchema, positionKindSchema, positionSchema} from "./schemas.ts"
 
-export type Position = {
-    code: string
-    kind: PositionKind
-}
+export type PositionKind = z.infer<typeof positionKindSchema>
 
-export type FloorPlan = {
-    aircraftType: string
-    doorPosition: string
-    positions: Position[]
-}
+export type Position = z.infer<typeof positionSchema>
+
+export type FloorPlan = z.infer<typeof floorPlanSchema>

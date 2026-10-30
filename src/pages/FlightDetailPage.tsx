@@ -4,6 +4,8 @@ import {QueryErrorResetBoundary} from "@tanstack/react-query"
 import {ErrorBoundary} from "react-error-boundary"
 import {Box, Button, Card, CardContent, CircularProgress, Stack, Typography} from "@mui/material"
 import {useFlight} from "../hooks/flights.ts"
+import {flightParamsSchema} from "../model/schemas.ts"
+import {InvalidFlightAddress} from "../components/InvalidFlightAddress.tsx"
 import {LoadError} from "../components/LoadError.tsx"
 import {StateBadge} from "../components/StateBadge.tsx"
 import {FlightSchedule} from "../components/FlightSchedule.tsx"
@@ -22,7 +24,11 @@ import {
 } from "../model/flightActions.ts"
 
 export function FlightDetailPage() {
-    const {flightNumber, date, departureAirport} = useParams()
+    const params = flightParamsSchema.safeParse(useParams())
+    if (!params.success) {
+        return <InvalidFlightAddress/>
+    }
+    const {flightNumber, date, departureAirport} = params.data
 
     return (
         <QueryErrorResetBoundary>
@@ -36,7 +42,7 @@ export function FlightDetailPage() {
                     )}
                 >
                     <Suspense fallback={<CircularProgress/>}>
-                        <FlightDetailContent flightNumber={flightNumber!} date={date!} departureAirport={departureAirport!}/>
+                        <FlightDetailContent flightNumber={flightNumber} date={date} departureAirport={departureAirport}/>
                     </Suspense>
                 </ErrorBoundary>
             )}

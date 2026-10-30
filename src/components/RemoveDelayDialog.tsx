@@ -13,7 +13,10 @@ export function RemoveDelayDialog({flight, delay, onClose}: RemoveDelayDialogPro
     const {isPending, errorMessage, reset, removeDelay} = useRemoveDelay(flight.flightNumber, flight.scheduledDepartureDate, flight.departureAirport)
 
     function handleRemove() {
-        removeDelay(delay!.id, {onSuccess: onClose})
+        if (delay === null) {
+            return
+        }
+        removeDelay(delay.id, {onSuccess: onClose})
     }
 
     function handleClose() {

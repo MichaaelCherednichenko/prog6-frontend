@@ -1,13 +1,8 @@
-export type CheckKind = "HARD" | "SOFT"
+import {z} from "zod"
+import {checkKindSchema, checkReportSchema, checkResultSchema} from "./schemas.ts"
 
-export type CheckResult = {
-    name: string
-    kind: CheckKind
-    passed: boolean
-    failureReason: string | null
-}
+export type CheckKind = z.infer<typeof checkKindSchema>
 
-export type CheckReport = {
-    allHardChecksPassed: boolean
-    checks: CheckResult[]
-}
+export type CheckResult = z.infer<typeof checkResultSchema>
+
+export type CheckReport = z.infer<typeof checkReportSchema>
