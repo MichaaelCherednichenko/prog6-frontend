@@ -3,7 +3,9 @@ import {Alert, Button, Chip, LinearProgress, Stack, Typography} from "@mui/mater
 import type {CheckResult} from "../model/CheckReport.ts"
 import type {Load} from "../model/Load.ts"
 import {canChangeLoad} from "../model/loadingWindow.ts"
+import {roleRequiredReason} from "../model/roleActions.ts"
 import {useChecks} from "../hooks/load.ts"
+import {useSecurity} from "../hooks/useSecurity.ts"
 import {DeclareFinalDialog} from "./DeclareFinalDialog.tsx"
 import {LoadError} from "./LoadError.tsx"
 
@@ -20,7 +22,9 @@ function statusChip(check: CheckResult) {
 
 export function LoadChecks({load}: LoadChecksProps) {
     const [isDeclaring, setIsDeclaring] = useState(false)
-    const canRun = canChangeLoad(load)
+    const {hasRole} = useSecurity()
+    const roleReason = roleRequiredReason(hasRole, "load_planner", "run the checks and declare the load final")
+    const canRun = canChangeLoad(load) && roleReason === null
     const {isLoading, isFetching, errorMessage, report, runChecks} = useChecks(load.flightNumber, load.scheduledDepartureDate, load.departureAirport, canRun)
 
     if (load.finalised) {
@@ -40,7 +44,7 @@ export function LoadChecks({load}: LoadChecksProps) {
     if (!canRun) {
         return (
             <Typography variant="body2" color="text.secondary">
-                Checks can be run while the loading window is open and the load is not final.
+                {roleReason ?? "Checks can be run while the loading window is open and the load is not final."}
             </Typography>
         )
     }

@@ -4,7 +4,9 @@ import {QueryErrorResetBoundary} from "@tanstack/react-query"
 import {ErrorBoundary} from "react-error-boundary"
 import {Box, Button, Card, CardContent, CircularProgress, Stack, Typography} from "@mui/material"
 import {useFlight} from "../hooks/flights.ts"
+import {useSecurity} from "../hooks/useSecurity.ts"
 import {flightParamsSchema} from "../model/schemas.ts"
+import {FlightLoad} from "../components/FlightLoad.tsx"
 import {InvalidFlightAddress} from "../components/InvalidFlightAddress.tsx"
 import {LoadError} from "../components/LoadError.tsx"
 import {StateBadge} from "../components/StateBadge.tsx"
@@ -16,6 +18,7 @@ import {RemoveDelayDialog} from "../components/RemoveDelayDialog.tsx"
 import {RecordDepartureDialog} from "../components/RecordDepartureDialog.tsx"
 import {RecordArrivalDialog} from "../components/RecordArrivalDialog.tsx"
 import type {Delay} from "../model/Delay.ts"
+import {roleRequiredReason} from "../model/roleActions.ts"
 import {
     arrivalUnavailableReason,
     delayUnavailableReason,
@@ -64,16 +67,15 @@ function FlightDetailContent({flightNumber, date, departureAirport}: FlightDetai
     const [delayToEdit, setDelayToEdit] = useState<Delay | null>(null)
     const [delayToRemove, setDelayToRemove] = useState<Delay | null>(null)
 
-    const departureReason = departureUnavailableReason(flight)
-    const arrivalReason = arrivalUnavailableReason(flight)
-    const registerDelayReason = registerDelayUnavailableReason(flight)
+    const {hasRole} = useSecurity()
+
+    const departureReason = roleRequiredReason(hasRole, "flight_planner", "record the departure") ?? departureUnavailableReason(flight)
+    const arrivalReason = roleRequiredReason(hasRole, "flight_planner", "record the arrival") ?? arrivalUnavailableReason(flight)
+    const registerDelayReason = roleRequiredReason(hasRole, "flight_planner", "register delays") ?? registerDelayUnavailableReason(flight)
 
     return (
         <Stack spacing={2} sx={{p: 2, maxWidth: 720}}>
-            <Stack direction="row" sx={{justifyContent: "space-between"}}>
-                <Button component={Link} to="/flights">Back to flights</Button>
-                <Button component={Link} to="load" variant="outlined">Open load</Button>
-            </Stack>
+            <Button component={Link} to="/flights" sx={{alignSelf: "flex-start"}}>Back to flights</Button>
             <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
                 <Typography variant="h5">{flight.flightNumber}</Typography>
                 <Typography>{flight.departureAirport} - {flight.arrivalAirport}</Typography>
@@ -133,8 +135,14 @@ function FlightDetailContent({flightNumber, date, departureAirport}: FlightDetai
                         delays={flight.delays}
                         onEdit={setDelayToEdit}
                         onRemove={setDelayToRemove}
-                        unavailableReason={delay => delayUnavailableReason(flight, delay.side)}
+                        unavailableReason={delay => roleRequiredReason(hasRole, "flight_planner", "change delays") ?? delayUnavailableReason(flight, delay.side)}
                     />
+                </CardContent>
+            </Card>
+            <Card variant="outlined">
+                <CardContent>
+                    <Typography variant="subtitle1" gutterBottom>Load</Typography>
+                    <FlightLoad flightNumber={flightNumber} date={date} departureAirport={departureAirport}/>
                 </CardContent>
             </Card>
             <DelayDialog flight={flight} isOpen={isDialogOpen} onClose={() => setDialogOpen(false)}/>

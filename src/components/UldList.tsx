@@ -2,7 +2,9 @@ import {Alert, Button, MenuItem, Table, TableBody, TableCell, TableHead, TableRo
 import type {FloorPlan} from "../model/FloorPlan.ts"
 import type {Load} from "../model/Load.ts"
 import {canChangeLoad} from "../model/loadingWindow.ts"
+import {roleRequiredReason} from "../model/roleActions.ts"
 import {usePlaceUld} from "../hooks/usePlaceUld.ts"
+import {useSecurity} from "../hooks/useSecurity.ts"
 import {useUnplaceUld} from "../hooks/useUnplaceUld.ts"
 
 interface UldListProps {
@@ -15,12 +17,15 @@ export function UldList({load, floorPlan}: UldListProps) {
     const {placeUld, isPending: isPlacing, errorMessage: placeError, reset: resetPlace} = usePlaceUld(flightNumber, scheduledDepartureDate, departureAirport)
     const {unplaceUld, isPending: isRemoving, errorMessage: removeError, reset: resetRemove} = useUnplaceUld(flightNumber, scheduledDepartureDate, departureAirport)
 
+    const {hasRole} = useSecurity()
+
     if (ulds.length === 0) {
         return <Typography color="text.secondary">No ULDs are booked on this flight yet.</Typography>
     }
 
     const placed = ulds.filter(uld => uld.position !== null).length
-    const canChange = canChangeLoad(load)
+    const roleReason = roleRequiredReason(hasRole, "load_planner", "place ULDs")
+    const canChange = canChangeLoad(load) && roleReason === null
     const isBusy = isPlacing || isRemoving
     const freePositions = (uldCode: string) => floorPlan.positions.filter(position => !ulds.some(uld => uld.code !== uldCode && uld.position === position.code))
 
@@ -41,7 +46,7 @@ export function UldList({load, floorPlan}: UldListProps) {
             </Typography>
             {!canChange && (
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                    ULDs can only be placed while the loading window is open and the load is not final.
+                    {roleReason ?? "ULDs can only be placed while the loading window is open and the load is not final."}
                 </Typography>
             )}
             {(placeError ?? removeError) && <Alert severity="error" sx={{mb: 1}}>{placeError ?? removeError}</Alert>}
