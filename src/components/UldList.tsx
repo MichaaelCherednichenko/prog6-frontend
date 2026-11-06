@@ -1,6 +1,8 @@
-import {Alert, Button, MenuItem, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography} from "@mui/material"
+import {Alert, Button, Chip, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography} from "@mui/material"
 import type {FloorPlan} from "../model/FloorPlan.ts"
 import type {Load} from "../model/Load.ts"
+import {deckHighlights, findingRoleColors, findingRoleLabels, mainRole} from "../model/deck.ts"
+import {useLoadCheckReport} from "../hooks/load.ts"
 import {canChangeLoad} from "../model/loadingWindow.ts"
 import {roleRequiredReason} from "../model/roleActions.ts"
 import {usePlaceUld} from "../hooks/usePlaceUld.ts"
@@ -10,14 +12,17 @@ import {useUnplaceUld} from "../hooks/useUnplaceUld.ts"
 interface UldListProps {
     load: Load
     floorPlan: FloorPlan
+    selectedPosition: string | null
+    onSelect: (position: string) => void
 }
 
-export function UldList({load, floorPlan}: UldListProps) {
+export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListProps) {
     const {flightNumber, scheduledDepartureDate, departureAirport, ulds} = load
     const {placeUld, isPending: isPlacing, errorMessage: placeError, reset: resetPlace} = usePlaceUld(flightNumber, scheduledDepartureDate, departureAirport)
     const {unplaceUld, isPending: isRemoving, errorMessage: removeError, reset: resetRemove} = useUnplaceUld(flightNumber, scheduledDepartureDate, departureAirport)
 
     const {hasRole} = useSecurity()
+    const {report} = useLoadCheckReport(load)
 
     if (ulds.length === 0) {
         return <Typography color="text.secondary">No ULDs are booked on this flight yet.</Typography>
@@ -27,6 +32,7 @@ export function UldList({load, floorPlan}: UldListProps) {
     const roleReason = roleRequiredReason(hasRole, "load_planner", "place ULDs")
     const canChange = canChangeLoad(load) && roleReason === null
     const isBusy = isPlacing || isRemoving
+    const highlights = deckHighlights(report)
     const freePositions = (uldCode: string) => floorPlan.positions.filter(position => !ulds.some(uld => uld.code !== uldCode && uld.position === position.code))
 
     function handlePlace(uldCode: string, position: string) {
@@ -61,9 +67,19 @@ export function UldList({load, floorPlan}: UldListProps) {
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {ulds.map(uld => (
-                        <TableRow key={uld.code}>
-                            <TableCell>{uld.code}</TableCell>
+                    {ulds.map(uld => {
+                        const role = uld.position === null ? null : mainRole(highlights.get(uld.position))
+                        return (
+                        <TableRow key={uld.code} hover={uld.position !== null}
+                                  selected={uld.position !== null && uld.position === selectedPosition}
+                                  onClick={() => uld.position !== null && onSelect(uld.position)}
+                                  sx={{cursor: uld.position !== null ? "pointer" : "default"}}>
+                            <TableCell>
+                                <Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexWrap: "wrap"}}>
+                                    <span>{uld.code}</span>
+                                    {role && <Chip size="small" color={findingRoleColors[role]} label={findingRoleLabels[role]}/>}
+                                </Stack>
+                            </TableCell>
                             <TableCell>{uld.weight} {uld.weightUnit}</TableCell>
                             <TableCell>{uld.destination}</TableCell>
                             <TableCell>
@@ -85,7 +101,8 @@ export function UldList({load, floorPlan}: UldListProps) {
                                 )}
                             </TableCell>
                         </TableRow>
-                    ))}
+                        )
+                    })}
                 </TableBody>
             </Table>
         </>

@@ -2,15 +2,15 @@ import {useState} from "react"
 import {Alert, Button, Chip, LinearProgress, Stack, Typography} from "@mui/material"
 import type {CheckResult} from "../model/CheckReport.ts"
 import type {Load} from "../model/Load.ts"
-import {canChangeLoad} from "../model/loadingWindow.ts"
-import {roleRequiredReason} from "../model/roleActions.ts"
-import {useChecks} from "../hooks/load.ts"
-import {useSecurity} from "../hooks/useSecurity.ts"
+import {findingRoleColors, findingRoleLabels} from "../model/deck.ts"
+import {useLoadCheckReport} from "../hooks/load.ts"
 import {DeclareFinalDialog} from "./DeclareFinalDialog.tsx"
 import {LoadError} from "./LoadError.tsx"
 
 interface LoadChecksProps {
     load: Load
+    selectedPosition: string | null
+    onToggle: (position: string) => void
 }
 
 function statusChip(check: CheckResult) {
@@ -20,12 +20,9 @@ function statusChip(check: CheckResult) {
     return check.kind === "HARD" ? <Chip size="small" color="error" label="Failed" sx={{width: 70}}/> : <Chip size="small" color="warning" label="Warning" sx={{width: 70}}/>
 }
 
-export function LoadChecks({load}: LoadChecksProps) {
+export function LoadChecks({load, selectedPosition, onToggle}: LoadChecksProps) {
     const [isDeclaring, setIsDeclaring] = useState(false)
-    const {hasRole} = useSecurity()
-    const roleReason = roleRequiredReason(hasRole, "load_planner", "run the checks and declare the load final")
-    const canRun = canChangeLoad(load) && roleReason === null
-    const {isLoading, isFetching, errorMessage, report, runChecks} = useChecks(load.flightNumber, load.scheduledDepartureDate, load.departureAirport, canRun)
+    const {roleReason, enabled: canRun, isLoading, isFetching, errorMessage, report, runChecks} = useLoadCheckReport(load)
 
     if (load.finalised) {
         const leftBehind = load.ulds.filter(uld => uld.position === null)
@@ -85,6 +82,17 @@ export function LoadChecks({load}: LoadChecksProps) {
                                     <Typography variant="body2" color="text.secondary" sx={{pl: 1}}>
                                         {check.failureReason}
                                     </Typography>
+                                )}
+                                {check.findings.length > 0 && (
+                                    <Stack direction="row" spacing={0.5} useFlexGap sx={{flexWrap: "wrap", pl: 1}}>
+                                        {check.findings.map(finding => (
+                                            <Chip key={`${finding.role}-${finding.position}`} size="small" clickable
+                                                  color={findingRoleColors[finding.role]}
+                                                  variant={finding.position === selectedPosition ? "filled" : "outlined"}
+                                                  label={`${finding.position} · ${finding.uldCode} · ${findingRoleLabels[finding.role]}`}
+                                                  onClick={() => onToggle(finding.position)}/>
+                                        ))}
+                                    </Stack>
                                 )}
                             </Stack>
                         ))}

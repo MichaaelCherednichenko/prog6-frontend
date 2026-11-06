@@ -105,11 +105,21 @@ export const floorPlanSchema = z.object({
 
 export const checkKindSchema = z.enum(["HARD", "SOFT"])
 
+export const findingRoleSchema = z.enum(["BLOCKED", "BLOCKING", "HEAVIER_SIDE"])
+
+export const checkFindingSchema = z.object({
+    position: z.string(),
+    uldCode: z.string(),
+    role: findingRoleSchema,
+    relatedPositions: z.array(z.string()),
+})
+
 export const checkResultSchema = z.object({
     name: z.string(),
     kind: checkKindSchema,
     passed: z.boolean(),
     failureReason: z.string().nullable(),
+    findings: z.array(checkFindingSchema),
 })
 
 export const checkReportSchema = z.object({
