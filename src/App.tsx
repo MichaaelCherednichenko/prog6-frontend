@@ -1,22 +1,16 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query"
 import {ReactQueryDevtools} from "@tanstack/react-query-devtools"
 import {BrowserRouter, Navigate, Route, Routes} from "react-router"
-import {createTheme, CssBaseline, ThemeProvider, type Theme} from "@mui/material"
+import {CssBaseline, ThemeProvider} from "@mui/material"
 import {AppHeader} from "./components/AppHeader.tsx"
 import {RouteGuard} from "./components/RouteGuard.tsx"
 import {SecurityContextProvider} from "./context/SecurityContextProvider.tsx"
 import {FlightDetailPage} from "./pages/FlightDetailPage.tsx"
 import {FlightListPage} from "./pages/FlightListPage.tsx"
 import {LoadPage} from "./pages/LoadPage.tsx"
+import {theme} from "./theme.ts"
 
 const queryClient = new QueryClient()
-
-const theme: Theme = createTheme({
-    colorSchemes: {
-        dark: true,
-        light: true,
-    },
-})
 
 function App() {
     return (

@@ -5,8 +5,14 @@ interface StateBadgeProps {
     status: FlightStatus
 }
 
+const labels: Record<FlightStatus, string> = {
+    SCHEDULED: "Scheduled",
+    DEPARTED: "Departed",
+    LANDED: "Landed",
+}
+
 export function StateBadge({status}: StateBadgeProps) {
     const color = status === "SCHEDULED" ? "default" : status === "DEPARTED" ? "warning" : "success"
 
-    return <Chip size="small" label={status} color={color}/>
+    return <Chip size="small" label={labels[status]} color={color}/>
 }
