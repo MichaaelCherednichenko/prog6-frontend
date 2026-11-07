@@ -11,6 +11,8 @@ interface FloorPlanViewProps {
     report?: CheckReport
     selectedPosition: string | null
     onToggle: (position: string) => void
+    uldToPlace: Uld | null
+    onPlace: (position: string) => void
 }
 
 interface PositionCellProps {
@@ -22,10 +24,11 @@ interface PositionCellProps {
     isSelected: boolean
     isRelated: boolean
     isDimmed: boolean
+    isTarget: boolean
     onSelect: () => void
 }
 
-function PositionCell({position, uld, arrivalAirport, isDoor, highlight, isSelected, isRelated, isDimmed, onSelect}: PositionCellProps) {
+function PositionCell({position, uld, arrivalAirport, isDoor, highlight, isSelected, isRelated, isDimmed, isTarget, onSelect}: PositionCellProps) {
     const role = mainRole(highlight)
     const color = role === null ? null : findingRoleColors[role]
     const continuesOnward = uld !== undefined && uld.destination !== arrivalAirport
@@ -38,7 +41,7 @@ function PositionCell({position, uld, arrivalAirport, isDoor, highlight, isSelec
             <ButtonBase
                 onClick={onSelect}
                 aria-pressed={isSelected}
-                aria-label={`Position ${position.code}${uld ? `, ULD ${uld.code}` : ", empty"}`}
+                aria-label={isTarget ? `Place the selected ULD on ${position.code}` : `Position ${position.code}${uld ? `, ULD ${uld.code}` : ", empty"}`}
                 sx={theme => ({
                     display: "block",
                     width: "100%",
@@ -47,11 +50,13 @@ function PositionCell({position, uld, arrivalAirport, isDoor, highlight, isSelec
                     p: 0.5,
                     textAlign: "left",
                     borderRadius: 1,
-                    border: color || isDoor ? 2 : 1,
-                    borderColor: color ? `${color}.main` : isDoor ? "primary.main" : "divider",
+                    border: color || isDoor || isTarget ? 2 : 1,
+                    borderStyle: isTarget ? "dashed" : "solid",
+                    borderColor: color ? `${color}.main` : isDoor || isTarget ? "primary.main" : "divider",
                     bgcolor: color
                         ? alpha(theme.palette[color].main, isSelected || isRelated ? 0.3 : 0.15)
-                        : uld ? "action.selected" : "transparent",
+                        : uld ? "action.selected" : isTarget ? alpha(theme.palette.primary.main, 0.08) : "transparent",
+                    "&:hover": isTarget ? {bgcolor: alpha(theme.palette.primary.main, 0.25)} : {},
                     outline: isSelected
                         ? `3px solid ${theme.palette.primary.main}`
                         : isRelated ? `3px dashed ${theme.palette.primary.main}` : "none",
@@ -131,7 +136,7 @@ function Legend() {
     )
 }
 
-export function FloorPlanView({floorPlan, load, report, selectedPosition, onToggle}: FloorPlanViewProps) {
+export function FloorPlanView({floorPlan, load, report, selectedPosition, onToggle, uldToPlace, onPlace}: FloorPlanViewProps) {
     const highlights = deckHighlights(report)
     const related = selectedPosition === null ? [] : highlights.get(selectedPosition)?.relatedPositions ?? []
     const focusing = related.length > 0
@@ -142,6 +147,7 @@ export function FloorPlanView({floorPlan, load, report, selectedPosition, onTogg
     const cell = (position: Position) => {
         const isSelected = position.code === selectedPosition
         const isRelated = related.includes(position.code)
+        const isTarget = uldToPlace !== null && uldAt(position.code) === undefined
         return (
             <PositionCell key={position.code} position={position} uld={uldAt(position.code)}
                           arrivalAirport={load.arrivalAirport}
@@ -149,7 +155,8 @@ export function FloorPlanView({floorPlan, load, report, selectedPosition, onTogg
                           highlight={highlights.get(position.code)}
                           isSelected={isSelected} isRelated={isRelated}
                           isDimmed={focusing && !isSelected && !isRelated}
-                          onSelect={() => onToggle(position.code)}/>
+                          isTarget={isTarget}
+                          onSelect={() => isTarget ? onPlace(position.code) : onToggle(position.code)}/>
         )
     }
 
@@ -182,6 +189,8 @@ export function FloorPlanView({floorPlan, load, report, selectedPosition, onTogg
             </Stack>
             <Typography variant="body2" color="text.secondary">
                 Right side {formatKg(weights.right)} · Left side {formatKg(weights.left)}
+                {weights.left !== weights.right &&
+                    ` · ${weights.left > weights.right ? "left" : "right"} side is ${formatKg(Math.abs(weights.left - weights.right))} heavier`}
             </Typography>
             <Legend/>
             {!report && (

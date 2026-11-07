@@ -14,9 +14,11 @@ interface UldListProps {
     floorPlan: FloorPlan
     selectedPosition: string | null
     onSelect: (position: string) => void
+    uldToPlace: string | null
+    onPick: (uldCode: string | null) => void
 }
 
-export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListProps) {
+export function UldList({load, floorPlan, selectedPosition, onSelect, uldToPlace, onPick}: UldListProps) {
     const {flightNumber, scheduledDepartureDate, departureAirport, ulds} = load
     const {placeUld, isPending: isPlacing, errorMessage: placeError, reset: resetPlace} = usePlaceUld(flightNumber, scheduledDepartureDate, departureAirport)
     const {unplaceUld, isPending: isRemoving, errorMessage: removeError, reset: resetRemove} = useUnplaceUld(flightNumber, scheduledDepartureDate, departureAirport)
@@ -35,6 +37,14 @@ export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListPr
     const highlights = deckHighlights(report)
     const freePositions = (uldCode: string) => floorPlan.positions.filter(position => !ulds.some(uld => uld.code !== uldCode && uld.position === position.code))
 
+    function handleRowClick(uldCode: string, position: string | null) {
+        if (position !== null) {
+            onSelect(position)
+        } else if (canChange) {
+            onPick(uldToPlace === uldCode ? null : uldCode)
+        }
+    }
+
     function handlePlace(uldCode: string, position: string) {
         resetRemove()
         placeUld({uldCode, position})
@@ -50,6 +60,11 @@ export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListPr
             <Typography variant="body2" color="text.secondary" gutterBottom>
                 {ulds.length} booked, {placed} placed, {ulds.length - placed} not placed
             </Typography>
+            {canChange && placed < ulds.length && (
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                    Click a ULD that is not placed yet, then click a free position on the deck. You can also pick a position from the list.
+                </Typography>
+            )}
             {!canChange && (
                 <Typography variant="body2" color="text.secondary" gutterBottom>
                     {roleReason ?? "ULDs can only be placed while the loading window is open and the load is not final."}
@@ -70,10 +85,10 @@ export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListPr
                     {ulds.map(uld => {
                         const role = uld.position === null ? null : mainRole(highlights.get(uld.position))
                         return (
-                        <TableRow key={uld.code} hover={uld.position !== null}
-                                  selected={uld.position !== null && uld.position === selectedPosition}
-                                  onClick={() => uld.position !== null && onSelect(uld.position)}
-                                  sx={{cursor: uld.position !== null ? "pointer" : "default"}}>
+                        <TableRow key={uld.code} hover={uld.position !== null || canChange}
+                                  selected={uld.position === null ? uld.code === uldToPlace : uld.position === selectedPosition}
+                                  onClick={() => handleRowClick(uld.code, uld.position)}
+                                  sx={{cursor: uld.position !== null || canChange ? "pointer" : "default"}}>
                             <TableCell>
                                 <Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexWrap: "wrap"}}>
                                     <span>{uld.code}</span>
@@ -82,7 +97,7 @@ export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListPr
                             </TableCell>
                             <TableCell>{uld.weight} {uld.weightUnit}</TableCell>
                             <TableCell>{uld.destination}</TableCell>
-                            <TableCell>
+                            <TableCell onClick={event => event.stopPropagation()}>
                                 <TextField select size="small" sx={{width: 150}} disabled={!canChange || isBusy}
                                            value={uld.position ?? ""}
                                            onChange={event => handlePlace(uld.code, event.target.value)}
@@ -93,7 +108,7 @@ export function UldList({load, floorPlan, selectedPosition, onSelect}: UldListPr
                                     ))}
                                 </TextField>
                             </TableCell>
-                            <TableCell>
+                            <TableCell onClick={event => event.stopPropagation()}>
                                 {uld.position !== null && (
                                     <Button size="small" disabled={!canChange || isBusy} onClick={() => handleRemove(uld.code)}>
                                         Remove

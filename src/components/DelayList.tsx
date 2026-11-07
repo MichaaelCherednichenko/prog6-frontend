@@ -21,7 +21,7 @@ export function DelayList({delays, onEdit, onRemove, unavailableReason}: DelayLi
                     <Stack key={delay.id}>
                         <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
                             <Typography variant="body2" sx={{flexGrow: 1}}>
-                                {delay.side}: {delay.minutes} min, {delay.code} - {delay.description}
+                                {delay.side === "DEPARTURE" ? "Departure" : "Arrival"} delay of {delay.minutes} min, code {delay.code}: {delay.description}
                             </Typography>
                             {onEdit && <Button size="small" disabled={!!reason} onClick={() => onEdit(delay)}>Edit</Button>}
                             {onRemove &&

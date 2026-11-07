@@ -13,7 +13,11 @@ export function RouteGuard({children}: { children: ReactNode }) {
     }, [isInitialised, isAuthenticated, login])
 
     if (!isAuthenticated) {
-        return <Typography sx={{p: 2}}>Authenticating</Typography>
+        return (
+            <Typography sx={{p: 2}} color="text.secondary">
+                {isInitialised ? "Taking you to the login page..." : "Checking your session..."}
+            </Typography>
+        )
     }
 
     return children

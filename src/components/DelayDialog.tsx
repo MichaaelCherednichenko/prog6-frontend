@@ -1,4 +1,4 @@
-import {Dialog} from "@mui/material"
+import {Dialog, DialogTitle} from "@mui/material"
 import {useRegisterDelay} from "../hooks/useRegisterDelay.ts"
 import {DelayForm} from "./DelayForm.tsx"
 import type {Flight} from "../model/Flight.ts"
@@ -24,7 +24,10 @@ export function DelayDialog({flight, isOpen, onClose}: DelayDialogProps) {
 
     return (
         <Dialog open={isOpen} onClose={handleClose}>
-            <DelayForm flight={flight} onSubmit={handleSubmit} isPending={isPending} errorMessage={errorMessage}/>
+            <DialogTitle>
+                Register a delay for {flight.flightNumber}, {flight.departureAirport} - {flight.arrivalAirport} on {flight.scheduledDepartureDate}
+            </DialogTitle>
+            <DelayForm flight={flight} onSubmit={handleSubmit} onCancel={handleClose} isPending={isPending} errorMessage={errorMessage}/>
         </Dialog>
     )
 }

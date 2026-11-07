@@ -1,20 +1,22 @@
-import {Alert, Button, MenuItem, Paper, Stack, TextField} from "@mui/material"
-import {Controller, useForm} from "react-hook-form"
+import {Alert, Autocomplete, Box, Button, MenuItem, Stack, TextField, Typography} from "@mui/material"
+import {Controller, useForm, useWatch} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import type {DelayFormData} from "../model/Delay.ts"
 import {delayFormSchema} from "../model/schemas.ts"
 import type {Flight} from "../model/Flight.ts"
 import {delayUnavailableReason} from "../model/flightActions.ts"
 import {delayCodes} from "../model/delayCodes.ts"
+import {formatInstant} from "../model/timeFormat.ts"
 
 interface DelayFormProps {
     flight: Flight
     onSubmit: (data: DelayFormData) => void
+    onCancel: () => void
     isPending: boolean
     errorMessage: string | null
 }
 
-export function DelayForm({flight, onSubmit, isPending, errorMessage}: DelayFormProps) {
+export function DelayForm({flight, onSubmit, onCancel, isPending, errorMessage}: DelayFormProps) {
     const departureReason = delayUnavailableReason(flight, "DEPARTURE")
     const arrivalReason = delayUnavailableReason(flight, "ARRIVAL")
     const {
@@ -27,14 +29,19 @@ export function DelayForm({flight, onSubmit, isPending, errorMessage}: DelayForm
         mode: "onTouched",
         defaultValues: {
             side: departureReason ? "ARRIVAL" : "DEPARTURE",
-            minutes: 15,
             code: "",
             description: "",
         },
     })
+    const side = useWatch({control, name: "side"})
+    const minutes = useWatch({control, name: "minutes"})
+    const currentEstimate = side === "DEPARTURE" ? flight.estimatedDeparture : flight.estimatedArrival
+    const newEstimate = Number.isFinite(minutes) && minutes > 0
+        ? new Date(new Date(currentEstimate).getTime() + minutes * 60_000)
+        : null
 
     return (
-        <Paper variant="outlined" sx={{p: 3, width: "35rem"}}>
+        <Box sx={{px: 3, pb: 3, pt: 1, width: "35rem", maxWidth: "100%"}}>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <Stack spacing={2}>
                     <Controller
@@ -59,30 +66,39 @@ export function DelayForm({flight, onSubmit, isPending, errorMessage}: DelayForm
                         variant="outlined"
                         type="number"
                         required
+                        autoFocus
                         error={!!errors.minutes}
                         helperText={errors.minutes?.message}
                         {...register("minutes", {valueAsNumber: true})}
                     />
+                    <Typography variant="body2" color={newEstimate ? "warning.main" : "text.secondary"}>
+                        {newEstimate
+                            ? `New estimated ${side === "DEPARTURE" ? "departure" : "arrival"}: ${formatInstant(newEstimate)} (now ${formatInstant(currentEstimate)})`
+                            : `Current estimated ${side === "DEPARTURE" ? "departure" : "arrival"}: ${formatInstant(currentEstimate)}`}
+                    </Typography>
                     <Controller
                         name="code"
                         control={control}
                         render={({field, fieldState}) => (
-                            <TextField
-                                select
-                                label="Delay code"
-                                variant="outlined"
-                                required
-                                fullWidth
-                                error={!!fieldState.error}
-                                helperText={fieldState.error?.message}
-                                {...field}
-                            >
-                                {delayCodes.map(option =>
-                                    <MenuItem key={option.code} value={option.code}>
-                                        {option.code} - {option.name}
-                                    </MenuItem>
+                            <Autocomplete
+                                options={delayCodes}
+                                value={delayCodes.find(option => option.code === field.value) ?? null}
+                                onChange={(_, option) => field.onChange(option?.code ?? "")}
+                                onBlur={field.onBlur}
+                                getOptionLabel={option => `${option.code} - ${option.name}`}
+                                isOptionEqualToValue={(option, value) => option.code === value.code}
+                                autoHighlight
+                                renderInput={params => (
+                                    <TextField
+                                        {...params}
+                                        inputRef={field.ref}
+                                        label="Delay code"
+                                        required
+                                        error={!!fieldState.error}
+                                        helperText={fieldState.error?.message ?? "Type the code or a word of the reason, such as 23 or cargo"}
+                                    />
                                 )}
-                            </TextField>
+                            />
                         )}
                     />
                     <TextField
@@ -97,11 +113,14 @@ export function DelayForm({flight, onSubmit, isPending, errorMessage}: DelayForm
                         {...register("description")}
                     />
                     {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
-                    <Button type="submit" variant="contained" disabled={isSubmitting || isPending}>
-                        {errorMessage ? "Try again" : "Register delay"}
-                    </Button>
+                    <Stack direction="row" spacing={1} sx={{justifyContent: "flex-end"}}>
+                        <Button onClick={onCancel}>Cancel</Button>
+                        <Button type="submit" variant="contained" disabled={isSubmitting || isPending}>
+                            {errorMessage ? "Try again" : "Register delay"}
+                        </Button>
+                    </Stack>
                 </Stack>
             </form>
-        </Paper>
+        </Box>
     )
 }

@@ -2,7 +2,7 @@ import {Suspense, useState} from "react"
 import {Link, useParams} from "react-router"
 import {QueryErrorResetBoundary} from "@tanstack/react-query"
 import {ErrorBoundary} from "react-error-boundary"
-import {Box, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography} from "@mui/material"
+import {Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography} from "@mui/material"
 import {useFloorPlan, useLoad, useLoadCheckReport} from "../hooks/load.ts"
 import {flightParamsSchema} from "../model/schemas.ts"
 import {FloorPlanView} from "../components/FloorPlanView.tsx"
@@ -11,6 +11,7 @@ import {LoadError} from "../components/LoadError.tsx"
 import {LoadChecks} from "../components/LoadChecks.tsx"
 import {LoadingWindowStatus} from "../components/LoadingWindowStatus.tsx"
 import {UldList} from "../components/UldList.tsx"
+import {usePlaceUld} from "../hooks/usePlaceUld.ts"
 
 export function LoadPage() {
     const params = flightParamsSchema.safeParse(useParams())
@@ -50,9 +51,24 @@ function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
     const {floorPlan} = useFloorPlan(flightNumber, date, departureAirport)
     const {report} = useLoadCheckReport(load)
     const [selectedPosition, setSelectedPosition] = useState<string | null>(null)
+    const [uldCodeToPlace, setUldCodeToPlace] = useState<string | null>(null)
+    const {placeUld, isPending: isPlacing, errorMessage: placeError} = usePlaceUld(flightNumber, date, departureAirport)
+    const uldToPlace = load.ulds.find(uld => uld.code === uldCodeToPlace && uld.position === null) ?? null
 
     function togglePosition(position: string) {
         setSelectedPosition(current => current === position ? null : position)
+    }
+
+    function placeOnDeck(position: string) {
+        if (uldToPlace === null || isPlacing) {
+            return
+        }
+        placeUld({uldCode: uldToPlace.code, position}, {
+            onSuccess: () => {
+                setUldCodeToPlace(null)
+                setSelectedPosition(position)
+            },
+        })
     }
 
     const placed = load.ulds.filter(uld => uld.position !== null).length
@@ -88,8 +104,16 @@ function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
                                   label={problems === 0 ? "All checks passed" : `${problems} check${problems === 1 ? "" : "s"} not passed`}/>
                         )}
                     </Stack>
+                    {uldToPlace && (
+                        <Alert severity="info" sx={{mb: 1}}
+                               action={<Button color="inherit" size="small" onClick={() => setUldCodeToPlace(null)}>Cancel</Button>}>
+                            Click a free position to place {uldToPlace.code} ({uldToPlace.weight} {uldToPlace.weightUnit.toLowerCase()}, to {uldToPlace.destination}).
+                        </Alert>
+                    )}
+                    {placeError && <Alert severity="error" sx={{mb: 1}}>{placeError}</Alert>}
                     <FloorPlanView floorPlan={floorPlan} load={load} report={report}
-                                   selectedPosition={selectedPosition} onToggle={togglePosition}/>
+                                   selectedPosition={selectedPosition} onToggle={togglePosition}
+                                   uldToPlace={uldToPlace} onPlace={placeOnDeck}/>
                 </CardContent>
             </Card>
             <Stack direction={{xs: "column", lg: "row"}} spacing={2} sx={{alignItems: "flex-start"}}>
@@ -97,7 +121,8 @@ function LoadContent({flightNumber, date, departureAirport}: LoadContentProps) {
                     <CardContent>
                         <Typography variant="subtitle1" gutterBottom>Booked ULDs</Typography>
                         <UldList load={load} floorPlan={floorPlan}
-                                 selectedPosition={selectedPosition} onSelect={setSelectedPosition}/>
+                                 selectedPosition={selectedPosition} onSelect={setSelectedPosition}
+                                 uldToPlace={uldToPlace?.code ?? null} onPick={setUldCodeToPlace}/>
                     </CardContent>
                 </Card>
                 <Card variant="outlined" sx={{flex: 2, width: "100%"}}>

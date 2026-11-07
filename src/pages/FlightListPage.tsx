@@ -40,8 +40,14 @@ export function FlightListPage() {
             <FlightFilters key={searchParams.toString()} filter={filter} onSearch={handleSearch}/>
             {isLoading && <div>Loading flights...</div>}
             {isError && <LoadError message="Flights could not be loaded" onRetry={() => refetch()}/>}
-            {flights && flights.length === 0 &&
-                <Typography>No flights match the current selection</Typography>}
+            {flights && flights.length === 0 && (
+                <Stack spacing={0.5}>
+                    <Typography>No flights match the current selection.</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Airports are searched by their three-letter IATA code, such as BRU or ATH. Clear the date to search every day.
+                    </Typography>
+                </Stack>
+            )}
             {flights?.map(flight => {
                 const key = `${flight.flightNumber}-${flight.scheduledDepartureDate}-${flight.departureAirport}`
                 return (
